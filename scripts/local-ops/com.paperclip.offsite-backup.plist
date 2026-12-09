@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Runs scripts/local-ops/offsite-backup.sh every day at 12:30 and 18:30.
+  Template: __REPO_DIR__ and __HOME__ are filled in at install time.
+  Install (from the repo root):
+             sed -e "s|__REPO_DIR__|$PWD|g" -e "s|__HOME__|$HOME|g" scripts/local-ops/com.paperclip.offsite-backup.plist > ~/Library/LaunchAgents/com.paperclip.offsite-backup.plist
+             launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.paperclip.offsite-backup.plist
+  Run now:   launchctl kickstart gui/$(id -u)/com.paperclip.offsite-backup
+  Remove:    launchctl bootout gui/$(id -u)/com.paperclip.offsite-backup
+             rm ~/Library/LaunchAgents/com.paperclip.offsite-backup.plist
+  Destination comes from ~/.paperclip/offsite-backup.env (PAPERCLIP_OFFSITE_DIR=...).
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.paperclip.offsite-backup</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__REPO_DIR__/scripts/local-ops/offsite-backup.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Hour</key><integer>18</integer><key>Minute</key><integer>30</integer></dict>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__HOME__/.paperclip/instances/default/logs/offsite-backup.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/.paperclip/instances/default/logs/offsite-backup.log</string>
+</dict>
+</plist>
